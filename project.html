@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memories We Keep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Jost:wght@300;400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================================
+     EDIT ME — quick style knobs
+     ============================================================ */
+  :root{
+    --bg-deep:      #1b1f2a;
+    --paper:        #f5efe0;
+    --gold:         #c9a227;
+    --coral:        #e07a5f;
+    --ink:          #efe9da;
+    --ink-dim:      #a9a9b8;
+
+    --font-display: 'Playfair Display', serif;
+    --font-body:    'Jost', sans-serif;
+    --font-hand:    'Caveat', cursive;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--bg-deep);
+    color:var(--ink);
+    font-family:var(--font-body);
+    overflow-x:hidden;
+  }
+  .bg-video{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:-2;
+    filter:brightness(.45) saturate(1.15);
+  }
+  .bg-overlay{
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(201,162,39,0.10), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(224,122,95,0.10), transparent 40%),
+      rgba(20,22,30,.62);
+    z-index:-1;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    position:relative; z-index:1;
+    text-align:center;
+    padding:1.6rem 1.5rem .8rem;
+  }
+  .hero .eyebrow{
+    font-family:var(--font-hand);
+    color:var(--gold);
+    font-size:1.15rem;
+    opacity:0;
+    animation: fadeUp .8s ease forwards .1s;
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(1.7rem, 4vw, 2.6rem);
+    margin:.15rem 0 .4rem;
+    letter-spacing:-.01em;
+    opacity:0;
+    animation: fadeUp .9s ease forwards .3s;
+  }
+  .hero p.sub{
+    max-width:520px;
+    margin:0 auto;
+    color:var(--ink-dim);
+    font-weight:300;
+    font-size:.95rem;
+    line-height:1.5;
+    opacity:0;
+    animation: fadeUp .9s ease forwards .5s;
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------------- WATCH-STYLE BOARD ---------------- */
+  .stage{
+    position:relative; z-index:1;
+    display:flex;
+    justify-content:center;
+    padding:0;
+  }
+
+  .watch-board{
+    position:relative;
+    background:transparent;
+    overflow:hidden;
+  }
+
+  .circle{
+    position:absolute;
+    border-radius:50%;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);
+    transition: box-shadow .25s ease, opacity .5s ease;
+    will-change:transform;
+    opacity:0;
+    transform: rotate(var(--rot, 0deg));
+    animation: popIn .5s ease forwards;
+  }
+  .circle img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    pointer-events:none;
+    user-select:none;
+  }
+  .circle.near{
+    box-shadow:
+      0 8px 18px rgba(0,0,0,.55),
+      0 0 14px 2px rgba(201,162,39,.3);
+  }
+  .circle:focus-visible{
+    outline:3px solid var(--coral);
+    outline-offset:2px;
+  }
+  @keyframes popIn{
+    from{ opacity:0; transform:rotate(var(--rot, 0deg)) scale(.3); }
+    to{ opacity:1; transform:rotate(var(--rot, 0deg)) scale(1); }
+  }
+
+  .hint{
+    text-align:center;
+    color:var(--ink-dim);
+    font-size:.85rem;
+    letter-spacing:.03em;
+    padding-bottom:3rem;
+    position:relative; z-index:1;
+  }
+  .hint b{ color:var(--gold); font-weight:500; }
+  .scroll-cue{
+    display:inline-block;
+    margin-top:.4rem;
+    font-family:var(--font-hand);
+    font-size:1.1rem;
+    color:var(--coral);
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0); opacity:.75; }
+    50%{ transform:translateY(5px); opacity:1; }
+  }
+
+  /* ---------------- PROFILES SECTION ---------------- */
+  .profiles{
+    position:relative; z-index:1;
+    max-width:1100px;
+    margin:0 auto;
+    padding:3rem 1.5rem 6rem;
+  }
+  .profiles-head{
+    text-align:center;
+    margin-bottom:2.6rem;
+  }
+  .profiles-head .eyebrow{
+    font-family:var(--font-hand);
+    color:var(--gold);
+    font-size:1.2rem;
+  }
+  .profiles-head h2{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(1.6rem, 3.4vw, 2.3rem);
+    margin:.2rem 0 .5rem;
+  }
+  .profiles-head .sub{
+    color:var(--ink-dim);
+    font-weight:300;
+    font-size:.95rem;
+    max-width:440px;
+    margin:0 auto;
+  }
+
+  .profile-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:2.4rem 2rem;
+  }
+
+  .profile-card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width:130px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    font-family:inherit;
+    color:inherit;
+  }
+  .profile-avatar{
+    width:112px; height:112px;
+    border-radius:50%;
+    overflow:hidden;
+    border:3px solid rgba(245,239,224,.15);
+    box-shadow:0 10px 24px -8px rgba(0,0,0,.6);
+    transition: transform .3s cubic-bezier(.2,.9,.3,1.2), border-color .3s ease, box-shadow .3s ease;
+  }
+  .profile-avatar img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .profile-card:hover .profile-avatar,
+  .profile-card:focus-visible .profile-avatar{
+    transform:translateY(-6px) scale(1.08);
+    border-color:var(--gold);
+    box-shadow:0 18px 34px -10px rgba(0,0,0,.65), 0 0 24px 2px rgba(201,162,39,.35);
+  }
+  .profile-card:focus-visible{ outline:none; }
+  .profile-name{
+    margin-top:.7rem;
+    font-family:var(--font-hand);
+    font-size:1.3rem;
+    color:var(--ink);
+  }
+  .profile-count{
+    font-size:.68rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+
+  /* ---------------- LIGHTBOX ---------------- */
+  .lightbox{
+    position:fixed; inset:0;
+    background:rgba(10,11,16,.92);
+    backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50;
+    opacity:0; pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .lightbox.open{ opacity:1; pointer-events:auto; }
+
+  .lb-card{
+    position:relative;
+    width:min(92vw, 480px);
+    background:var(--paper);
+    border-radius:4px;
+    padding:1.2rem 1.2rem 1.6rem;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.7);
+    transform:scale(.92) translateY(10px);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .lightbox.open .lb-card{ transform:scale(1) translateY(0); }
+
+  .lb-photo-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio: 4/5;
+    overflow:hidden;
+    border-radius:2px;
+    background:#111;
+  }
+  .lb-photo-wrap img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    opacity:0;
+    transform:scale(1.03);
+    transition:opacity .45s ease, transform .6s ease;
+  }
+  .lb-photo-wrap img.show{ opacity:1; transform:scale(1); }
+
+  .lb-name{
+    font-family:var(--font-display);
+    font-size:1.5rem;
+    margin:.9rem 0 0;
+    text-align:center;
+    color:#222;
+  }
+  .lb-caption{
+    font-family:var(--font-hand);
+    font-size:1.25rem;
+    text-align:center;
+    color:#555;
+    min-height:1.6rem;
+    margin:.2rem 0 0;
+  }
+  .lb-counter{
+    text-align:center;
+    font-size:.7rem;
+    letter-spacing:.1em;
+    color:#8a8a8a;
+    margin-top:.5rem;
+    text-transform:uppercase;
+  }
+
+  .lb-nav{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:42px; height:42px;
+    border-radius:50%;
+    border:none;
+    background:rgba(27,31,42,.85);
+    color:var(--ink);
+    font-size:1.2rem;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .lb-nav:hover{ background:var(--coral); transform:translateY(-50%) scale(1.08); }
+  .lb-prev{ left:-52px; }
+  .lb-next{ right:-52px; }
+  @media (max-width:640px){
+    .lb-prev{ left:6px; } .lb-next{ right:6px; }
+    .lb-nav{ background:rgba(0,0,0,.55); }
+  }
+
+  .lb-close{
+    position:absolute; top:-16px; right:-16px;
+    width:36px; height:36px;
+    border-radius:50%;
+    border:2px solid var(--paper);
+    background:var(--gold);
+    color:#2b2b2b;
+    font-size:1.1rem;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.4);
+  }
+  .lb-close:hover{ background:var(--coral); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background video — replace the src below with any video you like.
+     It's muted + looping so it plays automatically in all browsers. -->
+<video class="bg-video" autoplay muted loop playsinline>
+  <source src="C:\Users\tejas\OneDrive\Desktop\Code\video.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+
+<section class="hero">
+  <div class="eyebrow">a little galaxy of us</div>
+  <h1>Memories We Keep</h1>
+  <p class="sub">Move your cursor across the circle — whichever photo you point at
+  swells up like an app on a watch face. Click one to open that person's full gallery.</p>
+</section>
+
+<div class="stage">
+  <div class="watch-board" id="board"></div>
+</div>
+
+<p class="hint">Glide your cursor over the circle &nbsp;·&nbsp; <b>click a photo</b> to open that person's gallery
+<br><span class="scroll-cue">↓ scroll down to browse by person ↓</span></p>
+
+<section class="profiles" id="profiles">
+  <div class="profiles-head">
+    <div class="eyebrow">or, go straight to someone</div>
+    <h2>Browse by Person</h2>
+    <p class="sub">Click on anyone below to step through every photo of them — no limit on how many.</p>
+  </div>
+  <div class="profile-grid" id="profileGrid"></div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-card">
+    <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button>
+    <div class="lb-photo-wrap" id="lbPhotoWrap"></div>
+    <h3 class="lb-name" id="lbName"></h3>
+    <p class="lb-caption" id="lbCaption"></p>
+    <p class="lb-counter" id="lbCounter"></p>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   EDIT THIS SECTION to add your own friends and photos.
+   ------------------------------------------------------------
+   - "cover"   -> not required to be shown separately anymore, but
+                   kept so each person has at least one guaranteed photo
+   - "photos"  -> every photo of that person. ALL of these get placed
+                   into the honeycomb on the homepage (not just one!),
+                   and clicking any of them opens that person's full
+                   gallery starting from the one you clicked.
+   - "captions"-> one line per photo, same order as "photos" (optional)
+   Replace the URLs with your own image links or local paths
+   (e.g. "images/riya1.jpg") if you keep photos next to this file.
+   ================================================================ */
+const PEOPLE = [
+  {
+    id: "deekshith", name: "Deekshith",
+    photos: [
+      "photos/deekshith-1.jpg",
+      "photos/deekshith-2.jpg",
+      "photos/deekshith-3.jpg",
+      "photos/deekshith-4.jpg",
+      "photos/deekshith-5.jpg",
+      "photos/deekshith-6.jpg",
+      "photos/deekshith-7.jpg",
+      "photos/DAST.jpg",
+      "photos/DAST.1.jpg"
+    ],
+    captions: [".", ".", ".", "."]
+  },
+  {
+    id: "Ashley", name: "Ashley",
+    photos: [
+      "photos/Ashley.jpg",
+      "photos/Ashley-1.jpg",
+      "photos/Ashley-2.jpg",
+      "photos/Ashley-3.jpg",
+      "photos/Ashley-4.jpg",
+      "photos/DAST.jpg",
+      "photos/AS.jpg",
+      "photos/AS2.jpg",
+      "photos/AS3.jpg",
+      "photos/AS4.jpg",
+      "photos/DAST.1.jpg"
+    ],
+    captions: [".", ".", ".", "."]
+  },
+  {
+    id: "Shraddha", name: "Shraddha",
+    photos: [
+      "photos/Shraddha.jpg",
+      "photos/Shraddha-1.jpg",
+      "photos/Shraddha-2.jpg",
+      "photos/Shraddha-3.jpg",
+      "photos/Shraddha-4.jpg",
+      "photos/Shraddha-5.jpg",
+      "photos/Shraddha-6.jpg",
+      "photos/DAST.jpg",     
+      "photos/AS.jpg",
+      "photos/AS1.jpg",
+      "photos/AS2.jpg",
+      "photos/AS3.jpg",
+      "photos/AS4.jpg",
+      "photos/ST.jpg",
+      "photos/DAST.1.jpg"
+    ],
+   captions: [".", ".", ".", "."]
+  },
+  {
+    id: "Tejas", name: "Tejas",
+    photos: [
+      "photos/Tejas.jpg",
+      "photos/ST.jpg",
+      "photos/deekshith-2.jpg",
+      "photos/DAST.jpg",
+      "photos/DAST.1.jpg",
+      "photos/Tejas-1.jpg",
+      "photos/Tejas-3.jpg",
+
+    ],
+    captions: [".", ".", ".", "."]
+  },
+];
+/* ================================================================ */
+
+const board = document.getElementById('board');
+const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+const reduceMotion  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* flatten every photo of every person into one list, so the whole
+   honeycomb gets filled with individual photos, not just one per person */
+const FLAT_PHOTOS = [];
+PEOPLE.forEach(person => {
+  person.photos.forEach((src, idx) => {
+    FLAT_PHOTOS.push({ person, index: idx, src });
+  });
+});
+
+let circles = [];      // {el, baseX, baseY, size}
+let boardRect = null;
+
+function buildBoard(){
+  board.innerHTML = '';
+  circles = [];
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const heroSpace = 150; // roughly the height the text header + hint take up
+
+  const boardWidth  = vw;
+  const boardHeight = Math.max(vh - heroSpace, 320);
+
+  // same uniform circle size as a clean honeycomb, but each one is nudged
+  // off its grid slot at random so the layout doesn't look aligned
+  const cols = Math.max(Math.round(boardWidth / 100), 6);   // smaller number = more, smaller circles
+  const baseSize = boardWidth / cols;                      // uniform circle diameter
+  const size = baseSize * 0.92;                            // a touch smaller than its slot -> visible breathing room
+  const spacingX = baseSize;
+  const spacingY = baseSize * 0.866;                        // sqrt(3)/2 for hex rows
+  const jitterAmount = baseSize * 0.18;
+
+  board.style.width  = boardWidth + 'px';
+  board.style.height = boardHeight + 'px';
+
+  const rows = Math.ceil(boardHeight / spacingY) + 2;
+
+  let i = 0;
+  for (let row = -1; row <= rows; row++){
+    const rowTop = row * spacingY;
+    const rowOffset = (row % 2 !== 0) ? spacingX / 2 : 0;
+    const rowCols = Math.ceil(boardWidth / spacingX) + 2;
+    for (let col = -1; col <= rowCols; col++){
+      const slotLeft = col * spacingX + rowOffset;
+      const left = slotLeft + (Math.random() - 0.5) * jitterAmount * 2;
+      const top  = rowTop  + (Math.random() - 0.5) * jitterAmount * 2;
+      if (left < -size || left > boardWidth) continue;
+      if (top < -size || top > boardHeight) continue;
+
+      const photo = FLAT_PHOTOS[i % FLAT_PHOTOS.length];
+
+      const el = document.createElement('div');
+      el.className = 'circle';
+      el.style.width  = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left = left + 'px';
+      el.style.top  = top + 'px';
+      el.style.animationDelay = (Math.min(i, 70) * 0.006) + 's';
+      el.tabIndex = 0;
+      el.setAttribute('role','button');
+      el.setAttribute('aria-label', 'Open ' + photo.person.name + '\'s gallery');
+      el.innerHTML = `<img src="${photo.src}" alt="${photo.person.name}" loading="lazy">`;
+
+      el.addEventListener('click', () => openLightbox(photo.person.id, photo.index));
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(photo.person.id, photo.index); }
+      });
+
+      board.appendChild(el);
+      circles.push({ el, baseX: left + size/2, baseY: top + size/2, size: size, rot: 0 });
+      i++;
+    }
+  }
+
+  boardRect = board.getBoundingClientRect();
+}
+buildBoard();
+
+/* ---------------- Profile cards (scroll-down section) ---------------- */
+/* Loops over every entry in PEOPLE — add as many people as you want above
+   and a card appears here automatically, no limit. */
+const profileGrid = document.getElementById('profileGrid');
+PEOPLE.forEach(person => {
+  const card = document.createElement('button');
+  card.className = 'profile-card';
+  card.type = 'button';
+  card.innerHTML = `
+    <span class="profile-avatar"><img src="${person.photos[0]}" alt="${person.name}" loading="lazy"></span>
+    <span class="profile-name">${person.name}</span>
+  `;
+  card.addEventListener('click', () => openLightbox(person.id, 0));
+  profileGrid.appendChild(card);
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(buildBoard, 200);
+});
+
+/* ---------------- Cursor magnify / "pop" effect (Apple-Watch style) ---------------- */
+if (isFinePointer && !reduceMotion){
+  let mouseX = -9999, mouseY = -9999;
+  let raf = null;
+
+  function update(){
+    const MAX_DIST = (circles[0] ? circles[0].size : 60) * 4.5;
+    for (let i = 0; i < circles.length; i++){
+      const c = circles[i];
+      const dx = mouseX - c.baseX;
+      const dy = mouseY - c.baseY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      if (dist < MAX_DIST){
+        const raw = 1 - dist / MAX_DIST;
+        const strength = raw * raw * (3 - 2*raw);       // smoothstep, punchier up close
+        const scale = 1 + strength * 3.2;                // small at rest, big and obvious up close
+        const pushAmt = strength * c.size * 0.6;         // neighbors ease out of the way
+        const norm = dist > 0.001 ? dist : 1;
+        const pushX = dist > 0.001 ? (-dx / norm) * pushAmt : 0;
+        const pushY = dist > 0.001 ? (-dy / norm) * pushAmt : 0;
+        const settledRot = c.rot * (1 - strength);       // levels out as the cursor gets close
+
+        c.el.style.transform = `translate(${pushX}px, ${pushY}px) rotate(${settledRot}deg) scale(${scale})`;
+        c.el.style.zIndex = Math.round(strength * 1000) + 1;
+        c.el.classList.toggle('near', strength > 0.35);
+      } else {
+        c.el.style.transform = `rotate(${c.rot}deg)`;
+        c.el.style.zIndex = 1;
+        c.el.classList.remove('near');
+      }
+    }
+    raf = null;
+  }
+
+  board.addEventListener('mousemove', e => {
+    boardRect = board.getBoundingClientRect();
+    mouseX = e.clientX - boardRect.left;
+    mouseY = e.clientY - boardRect.top;
+    if (!raf) raf = requestAnimationFrame(update);
+  });
+
+  board.addEventListener('mouseleave', () => {
+    mouseX = -9999; mouseY = -9999;
+    if (!raf) raf = requestAnimationFrame(update);
+  });
+}
+
+/* ---------------- Lightbox / individual gallery ---------------- */
+const lightbox   = document.getElementById('lightbox');
+const lbPhotoWrap= document.getElementById('lbPhotoWrap');
+const lbName     = document.getElementById('lbName');
+const lbCaption  = document.getElementById('lbCaption');
+const lbCounter  = document.getElementById('lbCounter');
+const lbPrev     = document.getElementById('lbPrev');
+const lbNext     = document.getElementById('lbNext');
+const lbClose    = document.getElementById('lbClose');
+
+let currentPerson = null;
+let currentIndex  = 0;
+
+function openLightbox(id, startIndex){
+  currentPerson = PEOPLE.find(p => p.id === id);
+  if (!currentPerson) return;
+  currentIndex = startIndex || 0;
+  renderLbPhoto();
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(){
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderLbPhoto(){
+  const photos = currentPerson.photos;
+  const idx = currentIndex;
+
+  lbPhotoWrap.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = photos[idx];
+  img.alt = currentPerson.name + ' photo ' + (idx + 1);
+  lbPhotoWrap.appendChild(img);
+  requestAnimationFrame(() => img.classList.add('show'));
+
+  lbName.textContent = currentPerson.name;
+  lbCaption.textContent = (currentPerson.captions && currentPerson.captions[idx]) || '';
+  lbCounter.textContent = (idx + 1) + ' / ' + photos.length;
+
+  const multi = photos.length > 1;
+  lbPrev.style.display = multi ? 'flex' : 'none';
+  lbNext.style.display = multi ? 'flex' : 'none';
+}
+
+function stepLb(dir){
+  const total = currentPerson.photos.length;
+  currentIndex = (currentIndex + dir + total) % total;
+  renderLbPhoto();
+}
+
+lbPrev.addEventListener('click', () => stepLb(-1));
+lbNext.addEventListener('click', () => stepLb(1));
+lbClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') stepLb(-1);
+  if (e.key === 'ArrowRight') stepLb(1);
+});
+ 
+
+</script>
+</body>
+</html>
